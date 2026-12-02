@@ -1,5 +1,11 @@
 # @astrojs/node
 
+## 11.1.16
+
+### Patch Changes
+
+- [#18912](https://github.com/withastro/astro/pull/18912) [`fd92f5a`](https://github.com/withastro/astro/commit/fd92f5ab164d379a7f8d8f7918e69b7ee6fd6a38) Thanks [@astro-factory](https://github.com/apps/astro-factory)! - Fixes `staticHeaders` sending another page's `Content-Security-Policy` header to prerendered pages whose path is contained in another page's path (such as `/` or `/blog`), and sending no header for pages requested with a trailing slash
+
 ## 11.1.15
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @astrojs/runtime
 
+## 0.1.4
+
+### Patch Changes
+
+- [#18923](https://github.com/withastro/astro/pull/18923) [`0da841b`](https://github.com/withastro/astro/commit/0da841b3a6b64041001674b3359cba9638bea16f) Thanks [@astro-factory](https://github.com/apps/astro-factory)! - Fixes framework islands in MDX that could run before their renderer's hydration script, for example a Solid island using `lazy()` throwing `_$HY is not defined`
+
 ## 0.1.3
 
 ### Patch Changes

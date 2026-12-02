@@ -1,5 +1,13 @@
 # @astrojs/react-renderer
 
+## 0.1.5
+
+### Patch Changes
+
+- [#18911](https://github.com/withastro/astro/pull/18911) [`5597c09`](https://github.com/withastro/astro/commit/5597c09e55427feb0d9c16dfe74752dc920e716f) Thanks [@astro-factory](https://github.com/apps/astro-factory)! - Fixes whitespace and top-level text being dropped from children with `experimentalReactChildren`, which caused hydration mismatches in islands
+- Updated dependencies [[`0da841b`](https://github.com/withastro/astro/commit/0da841b3a6b64041001674b3359cba9638bea16f)]:
+  - @astrojs/runtime@0.1.4
+
 ## 0.1.4
 
 ### Patch Changes
