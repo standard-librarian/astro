@@ -337,6 +337,44 @@ function foldClientDependencies(graph: HashableModuleGraph, internals: BuildInte
 }
 
 /**
+ * Fold the final stylesheets each page links into its dependency hash, keyed by
+ * page component. Must run after bundling, once `pageData.styles` is populated.
+ *
+ * Plugins can produce CSS after `transform` (e.g. UnoCSS replaces a placeholder
+ * in its virtual stylesheet during `renderChunk`), so the transform-time CSS
+ * hashed by {@link hashModules} does not always reflect the emitted stylesheet.
+ * External sheets have content-hashed file names and inline sheets carry their
+ * content, so hashing them catches those changes (#18928).
+ */
+export function foldStylesheetHashes(internals: BuildInternals): void {
+	const baseHashes = internals.pageDependencyHashes;
+	if (!baseHashes) return;
+
+	const sheetsByComponent = new Map<string, string[]>();
+	for (const pageData of internals.pagesByKeys.values()) {
+		if (!baseHashes.has(pageData.component) || pageData.styles.length === 0) continue;
+		let sheets = sheetsByComponent.get(pageData.component);
+		if (!sheets) {
+			sheets = [];
+			sheetsByComponent.set(pageData.component, sheets);
+		}
+		for (const { sheet } of pageData.styles) {
+			sheets.push(sheet.type === 'external' ? `external:${sheet.src}` : `inline:${sheet.content}`);
+		}
+	}
+
+	for (const [component, sheets] of sheetsByComponent) {
+		const hasher = crypto.createHash('sha256');
+		hasher.update(baseHashes.get(component)!);
+		for (const sheet of sheets.sort()) {
+			hasher.update('\n');
+			hasher.update(sheet);
+		}
+		baseHashes.set(component, hasher.digest('hex'));
+	}
+}
+
+/**
  * Hash the render graph of every content entry, keyed by the entry's
  * root-relative `filePath` (matching what the content runtime reports at render
  * time). A content entry's render module (compiled MD/MDX) and the components it

@@ -3,7 +3,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { pluginIncremental } from '../../../dist/core/build/plugins/plugin-incremental.js';
+import {
+	foldStylesheetHashes,
+	pluginIncremental,
+} from '../../../dist/core/build/plugins/plugin-incremental.js';
 import { VIRTUAL_PAGE_RESOLVED_MODULE_ID } from '../../../dist/vite-plugin-pages/const.js';
 
 const ROOT = new URL('file:///project/');
@@ -237,6 +240,51 @@ describe('pluginIncremental', () => {
 					rmSync(tmpDir2, { recursive: true, force: true });
 				}
 			});
+		});
+	});
+
+	describe('stylesheets generated after transform (#18928)', () => {
+		function foldedHash(
+			styles: Array<{ type: 'inline'; content: string } | { type: 'external'; src: string }>,
+		) {
+			const internals = {
+				pageDependencyHashes: new Map([[COMPONENT, 'base']]),
+				pagesByKeys: new Map([
+					[
+						COMPONENT,
+						{
+							component: COMPONENT,
+							styles: styles.map((sheet, order) => ({ depth: 0, order, sheet })),
+						},
+					],
+				]),
+			} as any;
+			foldStylesheetHashes(internals);
+			return internals.pageDependencyHashes.get(COMPONENT);
+		}
+
+		it('changes when a linked stylesheet file name changes', () => {
+			assert.notEqual(
+				foldedHash([{ type: 'external', src: '_astro/uno.DbZHn-OD.css' }]),
+				foldedHash([{ type: 'external', src: '_astro/uno.CH18mwDs.css' }]),
+			);
+		});
+
+		it('changes when inline stylesheet content changes', () => {
+			assert.notEqual(
+				foldedHash([{ type: 'inline', content: '.c-red{color:red}' }]),
+				foldedHash([{ type: 'inline', content: '.c-red{color:red}.c-blue{color:blue}' }]),
+			);
+		});
+
+		it('is stable regardless of stylesheet order', () => {
+			const a = { type: 'external', src: '_astro/a.css' } as const;
+			const b = { type: 'external', src: '_astro/b.css' } as const;
+			assert.equal(foldedHash([a, b]), foldedHash([b, a]));
+		});
+
+		it('leaves the hash unchanged for pages without stylesheets', () => {
+			assert.equal(foldedHash([]), 'base');
 		});
 	});
 });

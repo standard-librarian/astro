@@ -37,6 +37,7 @@ import { createDefaultPrerenderer } from './default-prerenderer.js';
 import { loadBuildImageService } from './image-service.js';
 import { createParallelPrerenderer, type ParallelPrerenderer } from './parallel-prerenderer.js';
 import { IncrementalBuildCache } from './incremental.js';
+import { foldStylesheetHashes } from './plugins/plugin-incremental.js';
 import { computeConfigHash } from './config-hash/index.js';
 import { computeLockfileHash } from './lockfile/index.js';
 import { type BuildInternals, hasPrerenderedPages } from './internal.js';
@@ -138,6 +139,7 @@ async function generatePagesInBuildScope(
 			internals.contentEntryRenderHashes ?? new Map(),
 			options.force,
 		);
+		foldStylesheetHashes(internals);
 	}
 
 	try {
